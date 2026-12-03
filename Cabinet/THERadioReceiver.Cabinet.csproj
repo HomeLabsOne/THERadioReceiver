@@ -159,6 +159,52 @@
       <HintPath>packages\GHIElectronics.TinyCLR.Devices.Uart.3.0.4.1000\lib\net48\System.IO.Ports.dll</HintPath>
     </Reference>
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\TinyCLR\Components\Web\HomeLabsOne.TinyCLR.Components.Web.ICY\HomeLabsOne.TinyCLR.Components.Web.ICY.csproj">
+      <Project>{7898551B-EE98-4F02-B3E7-19407BC4E4DA}</Project>
+      <Name>HomeLabsOne.TinyCLR.Components.Web.ICY</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\TinyCLR\Drivers\Decoder\HomeLabsOne.TinyCLR.Drivers.Decoder.IR.BDD\HomeLabsOne.TinyCLR.Drivers.Decoder.IR.BDD.csproj">
+      <Project>{4E143B55-5B02-4BF9-A7F4-42943983E2AD}</Project>
+      <Name>HomeLabsOne.TinyCLR.Drivers.Decoder.IR.BDD</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\TinyCLR\Drivers\Decoder\HomeLabsOne.TinyCLR.Drivers.Decoder.Ls7366\HomeLabsOne.TinyCLR.Drivers.Decoder.Ls7366.csproj">
+      <Project>{6898551B-EE98-4F02-B3E7-19407BC4E4DA}</Project>
+      <Name>HomeLabsOne.TinyCLR.Drivers.Decoder.Ls7366</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\TinyCLR\Drivers\Decoder\HomeLabsOne.TinyCLR.Drivers.Decoder.Vs1053\HomeLabsOne.TinyCLR.Drivers.Decoder.Vs1053.csproj">
+      <Project>{7A660E98-FA49-4A18-B9C0-9732765D84CE}</Project>
+      <Name>HomeLabsOne.TinyCLR.Drivers.Decoder.Vs1053</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\TinyCLR\Drivers\Display\HomeLabsOne.TinyCLR.Drivers.Display.Generic16x2VFD\HomeLabsOne.TinyCLR.Drivers.Display.Generic16x2VFD.csproj">
+      <Project>{7861AE81-0D37-BBDA-7A2A-3706FA48469E}</Project>
+      <Name>HomeLabsOne.TinyCLR.Drivers.Display.Generic16x2VFD</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\TinyCLR\Drivers\Display\HomeLabsOne.TinyCLR.Drivers.Display.Ssd1322\HomeLabsOne.TinyCLR.Drivers.Display.Ssd1322.csproj">
+      <Project>{5861AE81-0D37-BBDA-7A2A-3706FA48469E}</Project>
+      <Name>HomeLabsOne.TinyCLR.Drivers.Display.Ssd1322</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\TinyCLR\Drivers\Expander\HomeLabsOne.TinyCLR.Drivers.Expander.Mcp23x17\HomeLabsOne.TinyCLR.Drivers.Expander.Mcp23x17.csproj">
+      <Project>{CEF6FF1A-2573-D219-ABBB-D85B5BAABE36}</Project>
+      <Name>HomeLabsOne.TinyCLR.Drivers.Expander.Mcp23x17</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\TinyCLR\Drivers\Memory\HomeLabsOne.TinyCLR.Drivers.Memory.At24c256\HomeLabsOne.TinyCLR.Drivers.Memory.At24c256.csproj">
+      <Project>{ECD48892-597E-DD6F-56B8-333A456CC6F5}</Project>
+      <Name>HomeLabsOne.TinyCLR.Drivers.Memory.At24c256</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\TinyCLR\Drivers\Memory\HomeLabsOne.TinyCLR.Drivers.Memory.Mb85Rc256v\HomeLabsOne.TinyCLR.Drivers.Memory.Mb85Rc256v.csproj">
+      <Project>{6861AE81-0D37-BBDA-7A2A-3706FA48469E}</Project>
+      <Name>HomeLabsOne.TinyCLR.Drivers.Memory.Mb85Rc256v</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\TinyCLR\Drivers\Tuner\HomeLabsOne.TinyCLR.Drivers.Tuner.Tef668x\HomeLabsOne.TinyCLR.Drivers.Tuner.Tef668x.csproj">
+      <Project>{7E80314F-601D-4F37-BC5A-457A18EFB985}</Project>
+      <Name>HomeLabsOne.TinyCLR.Drivers.Tuner.Tef668x</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\TinyCLR\Libraries\GHIElectronics.TinyCLR.Data.Json\GHIElectronics.TinyCLR.Data.Json.csproj">
+      <Project>{8AB9E093-E7D3-4268-8491-A6EFE409191F}</Project>
+      <Name>GHIElectronics.TinyCLR.Data.Json</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>

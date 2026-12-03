@@ -1,7 +1,21 @@
 <Solution>
-  <Folder Name="/Components/" />
-  <Folder Name="/Drivers/" />
-  <Folder Name="/GHI/" />
+  <Folder Name="/Components/">
+    <Project Path="../TinyCLR/Components/Web/HomeLabsOne.TinyCLR.Components.Web.ICY/HomeLabsOne.TinyCLR.Components.Web.ICY.csproj" Id="7898551b-ee98-4f02-b3e7-19407bc4e4da" />
+  </Folder>
+  <Folder Name="/Drivers/">
+    <Project Path="../TinyCLR/Drivers/Decoder/HomeLabsOne.TinyCLR.Drivers.Decoder.IR.BDD/HomeLabsOne.TinyCLR.Drivers.Decoder.IR.BDD.csproj" Id="4e143b55-5b02-4bf9-a7f4-42943983e2ad" />
+    <Project Path="../TinyCLR/Drivers/Decoder/HomeLabsOne.TinyCLR.Drivers.Decoder.Ls7366/HomeLabsOne.TinyCLR.Drivers.Decoder.Ls7366.csproj" Id="6898551b-ee98-4f02-b3e7-19407bc4e4da" />
+    <Project Path="../TinyCLR/Drivers/Decoder/HomeLabsOne.TinyCLR.Drivers.Decoder.Vs1053/HomeLabsOne.TinyCLR.Drivers.Decoder.Vs1053.csproj" Id="7a660e98-fa49-4a18-b9c0-9732765d84ce" />
+    <Project Path="../TinyCLR/Drivers/Display/HomeLabsOne.TinyCLR.Drivers.Display.Generic16x2VFD/HomeLabsOne.TinyCLR.Drivers.Display.Generic16x2VFD.csproj" Id="7861ae81-0d37-bbda-7a2a-3706fa48469e" />
+    <Project Path="../TinyCLR/Drivers/Display/HomeLabsOne.TinyCLR.Drivers.Display.Ssd1322/HomeLabsOne.TinyCLR.Drivers.Display.Ssd1322.csproj" Id="5861ae81-0d37-bbda-7a2a-3706fa48469e" />
+    <Project Path="../TinyCLR/Drivers/Expander/HomeLabsOne.TinyCLR.Drivers.Expander.Mcp23x17/HomeLabsOne.TinyCLR.Drivers.Expander.Mcp23x17.csproj" Id="cef6ff1a-2573-d219-abbb-d85b5baabe36" />
+    <Project Path="../TinyCLR/Drivers/Memory/HomeLabsOne.TinyCLR.Drivers.Memory.At24c256/HomeLabsOne.TinyCLR.Drivers.Memory.At24c256.csproj" Id="ecd48892-597e-dd6f-56b8-333a456cc6f5" />
+    <Project Path="../TinyCLR/Drivers/Memory/HomeLabsOne.TinyCLR.Drivers.Memory.Mb85Rc256v/HomeLabsOne.TinyCLR.Drivers.Memory.Mb85Rc256v.csproj" Id="6861ae81-0d37-bbda-7a2a-3706fa48469e" />
+    <Project Path="../TinyCLR/Drivers/Tuner/HomeLabsOne.TinyCLR.Drivers.Tuner.Tef668x/HomeLabsOne.TinyCLR.Drivers.Tuner.Tef668x.csproj" Id="7e80314f-601d-4f37-bc5a-457a18efb985" />
+  </Folder>
+  <Folder Name="/GHI/">
+    <Project Path="../TinyCLR/Libraries/GHIElectronics.TinyCLR.Data.Json/GHIElectronics.TinyCLR.Data.Json.csproj" Id="8ab9e093-e7d3-4268-8491-a6efe409191f" />
+  </Folder>
   <Project Path="Cabinet/THERadioReceiver.Cabinet.csproj" Id="e782d38b-0c01-468d-97d1-65ab87043d54">
     <Deploy />
   </Project>
