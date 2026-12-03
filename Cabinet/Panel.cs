@@ -1,0 +1,299 @@
+using System;
+using System.Diagnostics;
+using System.Net;
+using System.Threading;
+using GHIElectronics.TinyCLR.Devices.Gpio;
+using GHIElectronics.TinyCLR.Devices.I2c;
+using GHIElectronics.TinyCLR.Devices.Spi;
+using HomeLabsOne.TinyCLR.Drivers.Display;
+using HomeLabsOne.TinyCLR.Drivers.Decoder;
+using HomeLabsOne.TinyCLR.Drivers.Decoder.IR;
+using HomeLabsOne.TinyCLR.Drivers.Expander;
+
+namespace THERadioReceiver
+{
+	/// <summary>
+	/// Initializes and manages the radio receiver's front-panel controls, indicators,
+	/// display, rotary tuner input, and infrared remote control.
+	/// </summary>
+	/// <param name="chassis">The receiver chassis providing board and radio services.</param>
+	public sealed class Panel( Chassis chassis )
+	{
+		public Chassis Chassis { get; private set; } = chassis;
+		private GpioController gpioController = null!;
+		private Mcp23x17 gpioExpander = null!;
+		private I2cController i2cController = null!;
+		private readonly AutoResetEvent encoderChange = new( false );
+
+		/// <summary>Gets the front-panel stereo indicator pin.</summary>
+		public GpioPin StereoLedPin { get; private set; } = null!;
+
+		/// <summary>Gets the front-panel tuned indicator pin.</summary>
+		public GpioPin TunedLedPin { get; private set; } = null!;
+
+		/// <summary>Gets the front-panel RDS indicator pin.</summary>
+		public GpioPin RdsLedPin { get; private set; } = null!;
+
+		private GpioPin oledChipSelectPin = null!;
+		private GpioPin oledDataCommandPin = null!;
+		private GpioPin oledResetPin = null!;
+
+		/// <summary>Gets the 16x2 vacuum fluorescent display.</summary>
+		public Generic16x2VFD VFDisplay { get; private set; } = null!;
+		/// <summary>Gets the 256x64 OLED display.</summary>
+		public Ssd1322 OledDisplay { get; private set; } = null!;
+		/// <summary>Gets the renderer selected for FM information.</summary>
+		public IFmRadioDisplayRenderer FmDisplayRenderer { get; private set; } = null!;
+
+		/// <summary>Gets the OLED FM presentation.</summary>
+		public OledFmRadioDisplay OledFmDisplay { get; private set; } = null!;
+
+		/// <summary>Gets the LS7366 quadrature decoder used for tuning input.</summary>
+		public Ls7366 QuadDecoder { get; private set; } = null!;
+
+		/// <summary>Gets the infrared remote-control decoder.</summary>
+		public BinaryDistanceDecoder BDDecoder { get; private set; } = null!;
+
+		/// <summary>Gets the network settings menu.</summary>
+		public NetworkSettingsMenu NetworkMenu { get; private set; } = null!;
+
+		/// <summary>
+		/// Opens and configures the display, front-panel keys and indicators,
+		/// quadrature decoder, and infrared remote-control input.
+		/// </summary>
+		public void Initialize()
+		{
+			i2cController = Chassis.Board.I2cController;
+			gpioController = Chassis.Board.GpioController;
+			gpioExpander = Chassis.Board.GpioExpander;
+
+			#region Initialize 16x2 Vacuum Fluorescent Display (VFD)
+			VFDisplay = new(
+				gpioController,
+				vfdClockPinId: Board.ControllerPin.VFDClock,
+				vfdDataPinId: Board.ControllerPin.VFDData,
+				vfdCSPinId: Board.ControllerPin.VFDCS,
+				vfResetPinId: Board.ControllerPin.VFReset );
+
+			VFDisplay.SetScrollDelay( 150 );
+			VFDisplay.SetLines( "THE Radio Receiver", "Initializing..." );
+			NetworkMenu = new( Chassis.Settings, VFDisplay, Chassis.FMRadio.PauseForNetworkSettings, Chassis.FMRadio.ResumeAfterNetworkSettings );
+
+			Thread vfdThread = new( () => VFDisplay.Run() )
+			{
+				Priority = ThreadPriority.Lowest
+			};
+
+			vfdThread.Start();
+			#endregion
+
+			#region Initialize 256x64 OLED Display (SSD1322)
+			oledResetPin = gpioController.OpenPin( Board.ControllerPin.A5Reset );
+			oledChipSelectPin = gpioExpander.OpenPin( Board.ExpanderPin.A5ChipSelect );
+			oledDataCommandPin = gpioExpander.OpenPin( Board.ExpanderPin.A5CommandData );
+
+			oledChipSelectPin.SetDriveMode( GpioPinDriveMode.Output );
+			oledDataCommandPin.SetDriveMode( GpioPinDriveMode.Output );
+			oledResetPin.SetDriveMode( GpioPinDriveMode.Output );
+
+			oledChipSelectPin.Write( GpioPinValue.High );
+			oledDataCommandPin.Write( GpioPinValue.Low );
+			oledResetPin.Write( GpioPinValue.High );
+
+			var settings = new SpiConnectionSettings()
+			{
+				ChipSelectType = SpiChipSelectType.Gpio,
+				ChipSelectLine = oledChipSelectPin,
+				ChipSelectActiveState = false,
+				ClockFrequency = 1_000_000,
+				DataFrameFormat = SpiDataFrame.MsbFirst,
+				Mode = SpiMode.Mode0
+			};
+
+			var spiController = SpiController.FromName( "GHIElectronics.TinyCLR.NativeApis.STM32H7.SpiController\\2" );
+
+			SpiDevice spiDevice = spiController.GetDevice( settings );
+
+			OledDisplay = new Ssd1322( spiDevice, oledChipSelectPin, oledDataCommandPin, oledResetPin );
+
+			OledDisplay.Clear();
+			OledDisplay.SetVisible();
+			OledDisplay.SetBrightness( 0x80 );
+			//OledDisplay.SetPixel( 127, 31, true );
+			//OledDisplay.SetPixel( 127, 32, true );
+			//OledDisplay.SetPixel( 128, 31, true );
+			//OledDisplay.SetPixel( 128, 32, true );
+			OledDisplay.Update();
+			#endregion
+
+			OledFmDisplay = new OledFmRadioDisplay( OledDisplay );
+			FmDisplayRenderer = new CombinedFmRadioDisplay( new VfdFmRadioDisplay( VFDisplay ), OledFmDisplay );
+
+			#region Front panel keys pins
+			GpioPin keyMenuPin = gpioExpander.OpenPin( Board.ExpanderPin.KeyMenu );
+			keyMenuPin.SetDriveMode( GpioPinDriveMode.InputPullUp );
+			GpioPin keyBandPin = gpioExpander.OpenPin( Board.ExpanderPin.KeyBand );
+			keyBandPin.SetDriveMode( GpioPinDriveMode.InputPullUp );
+			GpioPin keyAutopresetPin = gpioExpander.OpenPin( Board.ExpanderPin.KeyAutopreset );
+			keyAutopresetPin.SetDriveMode( GpioPinDriveMode.InputPullUp );
+			GpioPin keyDimmerPin = gpioExpander.OpenPin( Board.ExpanderPin.KeyDimmer );
+			keyDimmerPin.SetDriveMode( GpioPinDriveMode.InputPullUp );
+			#endregion
+
+			#region Front panel LEDs pins
+			TunedLedPin = gpioExpander.OpenPin( Board.ExpanderPin.LedTuned );
+			TunedLedPin.SetDriveMode( GpioPinDriveMode.Output );
+			TunedLedPin.Write( GpioPinValue.High );
+			StereoLedPin = gpioExpander.OpenPin( Board.ExpanderPin.LedStereo );
+			StereoLedPin.SetDriveMode( GpioPinDriveMode.Output );
+			StereoLedPin.Write( GpioPinValue.High );
+			RdsLedPin = gpioExpander.OpenPin( Board.ExpanderPin.LedRDS );
+			RdsLedPin.SetDriveMode( GpioPinDriveMode.Output );
+			RdsLedPin.Write( GpioPinValue.High );
+			#endregion
+
+			#region Front panel keys event handlers
+			keyMenuPin.ValueChanged += ( sender, args ) =>
+			{
+				if( args.Edge == GpioPinEdge.FallingEdge )
+				{
+					NetworkMenu.HandleMenuKey();
+				}
+			};
+
+			keyBandPin.ValueChanged += ( sender, args ) =>
+			{
+				if( args.Edge == GpioPinEdge.FallingEdge )
+				{
+					Chassis.AudioSystem.RequestAudioSourceToggle();
+				}
+			};
+
+			keyAutopresetPin.ValueChanged += ( sender, args ) =>
+			{
+				if( args.Edge == GpioPinEdge.FallingEdge )
+				{
+					Debug.WriteLine( $"Key Autopreset pin value changed to: {args.Edge}" );
+				}
+			};
+
+			keyDimmerPin.ValueChanged += ( sender, args ) =>
+			{
+				if( args.Edge == GpioPinEdge.FallingEdge )
+				{
+					VFDisplay.Brightness.Value = VFDisplay.Brightness.Value + 0x10;
+					Debug.WriteLine( $"Brightness value changed to: {VFDisplay.Brightness.Value}" );
+				}
+			};
+			#endregion
+
+			#region LS7366R Quadrature Decoder/Counter
+			QuadDecoder = new(
+				gpioController,
+				Board.ControllerPin.DecoderCS,
+				Board.ControllerPin.DecoderSCLK,
+				Board.ControllerPin.DecoderMOSI,
+				Board.ControllerPin.DecoderMISO );
+
+			QuadDecoder.CounterChanged += decoderEvent =>
+			{
+				Debug.WriteLine( $"LS7366R: raw=0x{decoderEvent.RawCount:X8}, direction={decoderEvent.Direction}, status=0x{decoderEvent.Status:X2}" );
+				_ = ( decoderEvent.Direction ) switch
+				{
+					( Ls7366.Direction.Up ) => Chassis.FMRadio.ApplyTune( true, "Tune Up command received." ),
+					( Ls7366.Direction.Down ) => Chassis.FMRadio.ApplyTune( false, "Tune Down command received." ),
+					_ => false
+				};
+			};
+
+			QuadDecoder.ResetCounter();
+			#endregion
+
+			#region Initialize Remote Control IR decoder
+			GpioPin remoteCtrlPin = gpioController.OpenPin( Board.ControllerPin.RemoteCtrl );
+			remoteCtrlPin.SetDriveMode( GpioPinDriveMode.InputPullUp );
+			#endregion
+
+			#region Remote Control IR Binary Distance Decoder
+			BDDecoder = new BinaryDistanceDecoder( remoteCtrlPin );
+			BDDecoder.FrameDecoded += BDDecoder_FrameDecoded;
+			#endregion
+
+		}
+
+		// <summary>Starts interrupt-driven encoder processing after the tuner has been initialized.</summary>
+		/// <summary>
+		/// Starts interrupt-driven encoder processing after the tuner has been initialized.
+		/// </summary>
+		public void StartEncoder()
+		{
+			GpioPin encoderAPin = gpioExpander.OpenPin( Board.ExpanderPin.EncoderA );
+			GpioPin encoderBPin = gpioExpander.OpenPin( Board.ExpanderPin.EncoderB );
+
+			encoderAPin.SetDriveMode( GpioPinDriveMode.InputPullUp );
+			encoderBPin.SetDriveMode( GpioPinDriveMode.InputPullUp );
+
+			Thread encoderThread = new( EncoderWorker );
+
+			encoderThread.Start();
+			
+			encoderAPin.ValueChanged += EncoderPin_ValueChanged;
+			encoderBPin.ValueChanged += EncoderPin_ValueChanged;
+			
+			encoderChange.Set();
+		}
+
+		/// <summary>
+		/// Signals that an encoder pin value has changed.
+		/// </summary>
+		/// <param name="sender">The object that raised the event.</param>
+		/// <param name="args">The GPIO pin value change event data.</param>
+		private void EncoderPin_ValueChanged( object sender, GpioPinValueChangedEventArgs args )
+		{
+			encoderChange.Set();
+		}
+
+		/// <summary>
+		/// Waits for an encoder change signal, then processes the pending changes.
+		/// </summary>
+		private void EncoderWorker()
+		{
+			while( true )
+			{
+				encoderChange.WaitOne();
+				QuadDecoder.ProcessChanges();
+			}
+		}
+
+		/// <summary>
+		/// Handles a decoded infrared command by applying the corresponding tuner
+		/// or audio-source action, updating the reported tune frequency, and logging
+		/// the command.
+		/// </summary>
+		/// <param name="arg">The decoded infrared frame, including its raw value.</param>
+		private void BDDecoder_FrameDecoded( BinaryDistanceDecoder.FrameEventArgs arg )
+		{
+			BinaryDistanceDecoder.Code.DENON.TryGetValue( arg.RawValue, out string commandName );
+
+			Debug.WriteLine( $"IR command received: {commandName} (raw: 0x{arg.RawValue:X4})" );
+
+			if( NetworkMenu.IsActive )
+			{
+				NetworkMenu.HandleRemoteCommand( commandName );
+				return;
+			}
+
+			_ = ( commandName ) switch
+			{
+				( "Tuning +" ) => Chassis.FMRadio.ApplyTune( true, "Tune Up command received." ),
+				( "Tuning -" ) => Chassis.FMRadio.ApplyTune( false, "Tune Down command received." ),
+				( "Tuner Preset +" ) => Chassis.FMRadio.SeekStation( true ),
+				( "Tuner Preset -" ) => Chassis.FMRadio.SeekStation( false ),
+				( "Tuner Band" ) => Chassis.AudioSystem.RequestAudioSourceToggle(),
+				_ => false
+			};
+
+			Debug.WriteLine( $"IR command received: {commandName} (raw: 0x{arg:X4})" );
+		}
+	}
+}

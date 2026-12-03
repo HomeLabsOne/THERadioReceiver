@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/Components/" />
+  <Folder Name="/Drivers/" />
+  <Folder Name="/GHI/" />
+  <Project Path="Cabinet/THERadioReceiver.Cabinet.csproj" Id="e782d38b-0c01-468d-97d1-65ab87043d54">
+    <Deploy />
+  </Project>
+</Solution>
