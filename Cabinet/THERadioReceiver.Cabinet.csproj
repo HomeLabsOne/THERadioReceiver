@@ -84,7 +84,6 @@
   <ItemGroup>
     <None Include="FmRadio\FmRadioDiagram.cd" />
     <None Include="packages.config" />
-    <None Include="README.md" />
     <None Include="Resources\fmrdstext.fntdef" />
     <None Include="Resources\fmstation.fntdef" />
     <None Include="Resources\frequency.fntdef" />

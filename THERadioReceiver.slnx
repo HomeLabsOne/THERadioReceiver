@@ -16,6 +16,9 @@
   <Folder Name="/GHI/">
     <Project Path="../TinyCLR/Libraries/GHIElectronics.TinyCLR.Data.Json/GHIElectronics.TinyCLR.Data.Json.csproj" Id="8ab9e093-e7d3-4268-8491-a6efe409191f" />
   </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+  </Folder>
   <Project Path="Cabinet/THERadioReceiver.Cabinet.csproj" Id="e782d38b-0c01-468d-97d1-65ab87043d54">
     <Deploy />
   </Project>
