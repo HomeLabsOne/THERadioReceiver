@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Diagnostics;
+using System.Threading;
 
 namespace THERadioReceiver
 {
@@ -61,23 +63,6 @@ namespace THERadioReceiver
 			FMRadio = new( this );
 			WebRadio = new( this );
 			AudioSystem = new( this );
-			//Ethernet = new
-			//( 
-			//	chassis: this, 
-			//	chipSelectPinId: Board.ControllerPin.EthernetCS, 
-			//	interruptPinId: Board.ControllerPin.EthernetINT, 
-			//	resetPinId: Board.ControllerPin.EthernetReset, 
-			//	ethernetNetworkInterfaceSettings: new EthernetNetworkInterfaceSettings
-			//{
-			//	// TODO: Change the following settings to match your network configuration.
-			//	Address = new IPAddress( [ 192, 168, 1, 53 ] ),
-			//	SubnetMask = new IPAddress( [ 255, 255, 255, 0 ] ),
-			//	GatewayAddress = new IPAddress( [ 192, 168, 1, 1 ] ),
-			//	DnsAddresses = [ new( [ 192, 168, 1, 1 ] ), new( [ 192, 168, 1, 254 ] ), ],
-			//	MacAddress = [ 0x00, 0x04, 0x00, 0x00, 0x00, 0x00 ],
-			//	DhcpEnable = false,
-			//	DynamicDnsEnable = false
-			//} );
 
 			Initialize();
 		}
@@ -91,12 +76,26 @@ namespace THERadioReceiver
 			Storage ??= Storage.CreateDefault( Board.I2cController );
 			Settings = new Settings( new Persistence( Storage.North, new BsonSerializer() ) );
 			Settings.Load();
+			Ethernet = new Ethernet( this, Board.ControllerPin.EthernetCS, Board.ControllerPin.EthernetINT,
+				Board.ControllerPin.EthernetReset, Settings.EthernetSettings );
 			Panel.Initialize();
 			FMRadio.Initialize();
 			Panel.StartEncoder();
 			WebRadio.Initialize();
 			AudioSystem.Initialize();
-			//Ethernet.Initialize();
+			new Thread( InitializeEthernet ) { Priority = ThreadPriority.Lowest }.Start();
+		}
+
+		private void InitializeEthernet()
+		{
+			try
+			{
+				Ethernet.Initialize();
+			}
+			catch( Exception ex )
+			{
+				Debug.WriteLine( "Ethernet initialization failed: " + ex.ToString() );
+			}
 		}
 
 		public void Dispose()

@@ -54,6 +54,7 @@
   <ItemGroup>
     <Compile Include="AudioSystem\AudioSystem.cs" />
     <Compile Include="Board.cs" />
+    <Compile Include="FmRadio\FmRadioStatePublisher.cs" />
     <Compile Include="Storage\BsonSerializer.cs" />
     <Compile Include="Chassis.cs" />
     <Compile Include="Ethernet.cs" />

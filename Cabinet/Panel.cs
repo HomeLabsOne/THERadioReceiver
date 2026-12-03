@@ -20,6 +20,7 @@ namespace THERadioReceiver
 	public sealed class Panel( Chassis chassis )
 	{
 		public Chassis Chassis { get; private set; } = chassis;
+		private const string FmStateEndpoint = "https://radiorelay.homelabs.one/api/fm/state";
 		private GpioController gpioController = null!;
 		private Mcp23x17 gpioExpander = null!;
 		private I2cController i2cController = null!;
@@ -128,6 +129,10 @@ namespace THERadioReceiver
 
 			OledFmDisplay = new OledFmRadioDisplay( OledDisplay );
 			FmDisplayRenderer = new CombinedFmRadioDisplay( new VfdFmRadioDisplay( VFDisplay ), OledFmDisplay );
+			if( !string.IsNullOrEmpty( FmStateEndpoint ) )
+			{
+				FmDisplayRenderer = new CombinedFmRadioDisplay( FmDisplayRenderer, new FmRadioStatePublisher( FmStateEndpoint ) );
+			}
 
 			#region Front panel keys pins
 			GpioPin keyMenuPin = gpioExpander.OpenPin( Board.ExpanderPin.KeyMenu );

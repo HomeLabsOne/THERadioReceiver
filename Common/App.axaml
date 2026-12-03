@@ -1,0 +1,16 @@
+﻿<Application xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 x:Class="THERadioReceiver.Common.App"
+			 RequestedThemeVariant="Default">
+	<Application.Styles>
+		<FluentTheme />
+
+		<Style Selector="UniformGrid">
+			<Setter Property="TextBlock.HorizontalAlignment" Value="Center"/>
+			<Setter Property="TextBlock.VerticalAlignment" Value="Center"/>
+		</Style>
+	</Application.Styles>
+	<Application.Resources>
+		<FontFamily x:Key="DejaVuSansFont">avares://THERadioReceiver.Common/Assets/DejaVuSans.ttf</FontFamily>
+	</Application.Resources>
+</Application>

@@ -22,4 +22,6 @@
   <Project Path="Cabinet/THERadioReceiver.Cabinet.csproj" Id="e782d38b-0c01-468d-97d1-65ab87043d54">
     <Deploy />
   </Project>
+  <Project Path="Common/THERadioReceiver.Common.csproj" />
+  <Project Path="Server/THERadioReceiver.Server.csproj" />
 </Solution>

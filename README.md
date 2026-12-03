@@ -64,6 +64,14 @@ Reception through the TEF6686 automotive tuner DSP.
 
 The remote's **PRESET +/−** searches up or down for the next usable FM signal, wrapping at the band edges. The VFD shows the frequency being scanned and FM audio remains muted during the search. If no station is found, the previous frequency is restored. Manual tuning, opening network settings, or switching audio sources cancels the search and restores the previous frequency; additional seek requests are ignored while a search is running.
 
+#### FM state over HTTP
+
+The TinyCLR publisher sends the latest `FmRadioDisplayState` as UTF-8 JSON with `POST /api/fm/state`; it does not require SignalR. `FmStateEndpoint` in `Cabinet\Panel.cs` is configured for `https://radiorelay.homelabs.one/api/fm/state`. An empty value disables publishing. The server must be reachable from the receiver. The supplied local server launch profiles bind to localhost only.
+
+HTTPS requests require certificate verification against the embedded ISRG Root X1 CA, which currently anchors the relay's Let's Encrypt chain. The certificate or endpoint configuration must be updated if the server changes to a different trust root; the device clock must also be correct for certificate validity checks. The server endpoints do not authenticate senders. Avoid an HTTP endpoint on an untrusted network, and avoid HTTP-to-HTTPS redirects: the publisher does not follow redirects.
+
+The publisher runs on a separate thread, sends at most once every five seconds, and retries with the newest state while FM updates continue. Errors are written to debug output. Seek screens and paused FM updates are not published; the server can therefore retain an older snapshot. `GET /api/fm/state` returns the last snapshot and an `X-Fm-State-Received-At` UTC timestamp, or HTTP 204 before the first update. The snapshot is in memory only and is lost on server restart. Frequency is in 10 kHz units; signal level is 0–6 and signal percent is 0–100.
+
 ### 🌐 Web Radio
 
 Internet radio streaming via Ethernet and custom TinyCLR networking components.
@@ -135,13 +143,15 @@ Network audio uses the VS1053 buffered playback path, including its 32 KB prefil
 
 Switching back to FM cancels the HTTP request.
 
-The display shows the current station's name and format. The existing network initialization and link handling are not yet wired up; web playback therefore remains unavailable until that work is completed.
+The display shows the current station's name and format. Ethernet initialization is enabled, but web playback and HTTPS support still need to be verified on the device.
 
 ## 🌐 Network Settings
 
 Press the front-panel **MENU** button to edit the device IP address, subnet mask, and gateway IP in that order. Press **MENU** again to exit without saving. The selected digit blinks on the second display line. The remote's tuner channel buttons enter digits 1–9; **Tuner Channel 10** enters 0. **TUNING +/−** moves between digits, **PRESET +/−** selects an address, **DISPLAY** advances to the next address, and **AUTO/MANU** enters 0 at the selected digit. Press **MEMORY** to save all three addresses, or **SHIFT** to discard changes. The **BAND** button has no effect while editing.
 
-Addresses are shown as four three-digit octets. Octet values above 255 are rejected, and the settings are persisted only when MEMORY is pressed.
+Addresses are shown as four three-digit octets. Octet values above 255 are rejected, and the settings are persisted only when MEMORY is pressed. Restart the receiver to apply saved changes to Ethernet. The ENC28J60 starts on a separate thread using the saved settings; initialization, link changes, and address changes are reported in debug output. A failed initialization is logged and requires a restart to retry.
+
+The default configuration uses static IP `192.168.1.53`, subnet `255.255.255.0`, gateway `192.168.1.1`, and DNS servers `192.168.1.1` and `192.168.1.254`. Make sure the address is unique and the gateway and DNS servers match the local network. The menu changes only the IP address, subnet and gateway; DNS and the MAC address are defined in `Cabinet\Settings\Settings.cs` unless previously persisted. DNS must resolve the relay hostname for HTTPS.
 
 Live track metadata is not yet requested or displayed.
 
