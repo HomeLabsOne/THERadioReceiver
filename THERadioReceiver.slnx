@@ -19,6 +19,9 @@
   <Folder Name="/Solution Items/">
     <File Path="README.md" />
   </Folder>
+  <Project Path="Portal/Android/THERadioReceiver.Portal.Android.csproj">
+    <Deploy />
+  </Project>
   <Project Path="Portal/Browser/THERadioReceiver.Portal.Browser.csproj" />
   <Project Path="Cabinet/THERadioReceiver.Cabinet.csproj" Id="e782d38b-0c01-468d-97d1-65ab87043d54">
     <Deploy />
