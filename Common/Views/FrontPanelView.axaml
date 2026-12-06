@@ -1,0 +1,145 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:THERadioReceiver.Common.ViewModels"
+             xmlns:controls="clr-namespace:THERadioReceiver.Common.Controls"
+             x:Class="THERadioReceiver.Common.Views.FrontPanelView"
+             x:DataType="vm:FrontPanelViewModel"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="320"
+             Background="#171B1D">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.panel-label">
+            <Setter Property="Foreground" Value="#5B5B57" />
+            <Setter Property="FontFamily" Value="Arial, sans-serif" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="TextAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.round-button">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="Face" CornerRadius="1000" BorderBrush="#747875" BorderThickness="1.5">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                <GradientStop Color="#F8F8F1" Offset="0" />
+                                <GradientStop Color="#C4C5BC" Offset="0.48" />
+                                <GradientStop Color="#91958F" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.round-button:pointerover /template/ Border#Face">
+            <Setter Property="BorderBrush" Value="#414846" />
+        </Style>
+        <Style Selector="Button.round-button:pressed /template/ Border#Face">
+            <Setter Property="Opacity" Value="0.7" />
+        </Style>
+        <Style Selector="Ellipse.status-led">
+            <Setter Property="Fill" Value="#3C5146" />
+            <Setter Property="Stroke" Value="#76887D" />
+        </Style>
+        <Style Selector="Ellipse.status-led.on">
+            <Setter Property="Fill" Value="#80FF80" />
+            <Setter Property="Stroke" Value="#D0FFDB" />
+        </Style>
+        <Style Selector="Ellipse.status-led.red.on">
+            <Setter Property="Fill" Value="#F66B6B" />
+            <Setter Property="Stroke" Value="#FFC4C4" />
+        </Style>
+    </UserControl.Styles>
+
+    <Viewbox Stretch="Uniform" StretchDirection="Both" Margin="18">
+        <Border Width="1200" Height="320" CornerRadius="4" BorderBrush="#82857E" BorderThickness="1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Color="#F0F0E9" Offset="0" />
+                    <GradientStop Color="#D2D3CA" Offset="0.46" />
+                    <GradientStop Color="#BFC1B8" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Grid ColumnDefinitions="128,184,376,258,*" RowDefinitions="62,*,50" Margin="28,12">
+                <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <TextBlock Text="THE RADIO RECEIVER" FontSize="25" FontWeight="Bold" Foreground="#303534" />
+                    <TextBlock Text="FM-WEB STEREO TUNER" FontSize="9" FontWeight="SemiBold" Foreground="#666B66" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+                    <Button Classes="round-button" Width="64" Height="64" AutomationProperties.Name="Power">
+                        <TextBlock Text="&#x23FB;" FontSize="28" Foreground="#424B47" />
+                    </Button>
+                    <TextBlock Classes="panel-label" Text="ON / OFF" />
+                </StackPanel>
+
+                <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,*,*" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <StackPanel Grid.Column="0" Spacing="10">
+                        <Ellipse Width="11" Height="11" Classes="status-led red" Classes.on="{Binding Stereo}" StrokeThickness="1" HorizontalAlignment="Center" />
+                        <TextBlock Classes="panel-label" Text="STEREO" FontSize="9" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="10">
+                        <Ellipse Width="11" Height="11" Classes="status-led" Classes.on="{Binding Tuned}" StrokeThickness="1" HorizontalAlignment="Center" />
+                        <TextBlock Classes="panel-label" Text="TUNED" FontSize="9" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="10">
+                        <Ellipse Width="11" Height="11" Classes="status-led red" Classes.on="{Binding Rds}" StrokeThickness="1" HorizontalAlignment="Center" />
+                        <TextBlock Classes="panel-label" Text="RDS" FontSize="9" />
+                    </StackPanel>
+                </Grid>
+
+                <Border Grid.Row="1" Grid.Column="2" Height="140" CornerRadius="3" Background="#171E1C" BorderBrush="#8D918A" BorderThickness="4" VerticalAlignment="Center" Padding="15">
+                    <Border Background="#071C19" BorderBrush="#30433C" BorderThickness="1" Padding="14,12">
+                        <controls:Vfd16x2Control Line1="{Binding Line1}" 
+                                                 Line2="{Binding Line2}"
+                                                 OnBrush="#9CE8FF" 
+                                                 OffBrush="#103032"
+                                                 Height="72" 
+                                                 HorizontalAlignment="Stretch" 
+                                                 VerticalAlignment="Center" />
+                    </Border>
+                </Border>
+                <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding RelayStatus}" Foreground="#5B5B57" FontSize="9" HorizontalAlignment="Center" VerticalAlignment="Top" />
+
+                <Grid Grid.Row="1" Grid.Column="3" ColumnDefinitions="*,*,*,*" Margin="12,0" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="0" Spacing="12">
+                        <Button Classes="round-button" Width="32" Height="32" HorizontalAlignment="Center" AutomationProperties.Name="Dimmer" />
+                        <TextBlock Classes="panel-label" Text="DIMMER" FontSize="9" Height="24" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="12">
+                        <Button Classes="round-button" Width="32" Height="32" HorizontalAlignment="Center" AutomationProperties.Name="Band" />
+                        <TextBlock Classes="panel-label" Text="BAND" FontSize="9" Height="24" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="12">
+                        <Button Classes="round-button" Width="32" Height="32" HorizontalAlignment="Center" AutomationProperties.Name="Auto preset" />
+                        <TextBlock Classes="panel-label" Text="AUTO&#10;PRESET" FontSize="9" Height="24" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Spacing="12">
+                        <Button Classes="round-button" Width="32" Height="32" HorizontalAlignment="Center" AutomationProperties.Name="Menu" />
+                        <TextBlock Classes="panel-label" Text="MENU" FontSize="9" Height="24" />
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Grid.Row="1" Grid.Column="4" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+                    <Button Classes="round-button" Width="112" Height="112" AutomationProperties.Name="Tuning and preset encoder push button">
+                        <Grid Width="90" Height="90">
+                            <Ellipse Fill="#B6BAB2" Stroke="#828780" StrokeThickness="1" />
+                            <Ellipse Width="75" Height="75" Fill="#CACCC4" Stroke="#E2E3DB" StrokeThickness="1" />
+                            <Border Width="3" Height="12" Background="#666E68" CornerRadius="1" VerticalAlignment="Top" Margin="0,10,0,0" />
+                        </Grid>
+                    </Button>
+                    <TextBlock Classes="panel-label" Text="TUNING / PRESET" />
+                    <TextBlock Classes="panel-label" Text="PUSH ENTER" FontSize="8" />
+                </StackPanel>
+                <Border Grid.Row="2" Grid.ColumnSpan="5" Height="1" Background="#A6AAA1" VerticalAlignment="Bottom" />
+            </Grid>
+        </Border>
+    </Viewbox>
+</UserControl>

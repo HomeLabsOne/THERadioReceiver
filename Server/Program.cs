@@ -46,6 +46,7 @@ builder.Services.AddCors( options =>
 			.AllowAnyHeader()
 			.AllowAnyMethod()
 			.AllowCredentials()
+			.WithExposedHeaders( "X-Fm-State-Received-At" )
 			.SetIsOriginAllowed( _ => true );
 	} );
 } );
@@ -82,6 +83,7 @@ app.MapPost( "/api/fm/state", ( FmRadioState state, FmRadioStateStore store ) =>
 
 app.MapGet( "/api/fm/state", ( HttpContext context, FmRadioStateStore store ) =>
 {
+	context.Response.Headers.CacheControl = "no-store";
 	var (state, receivedAt) = store.Get();
 	if( state is null )
 		return Results.NoContent();

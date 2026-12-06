@@ -8,11 +8,19 @@ using System.Threading;
 
 namespace THERadioReceiver
 {
-	/// <summary>Posts the most recent FM state without blocking the radio or its displays.</summary>
+	// <summary>Posts the most recent FM state without blocking the radio or its displays.</summary>
+	/// <summary>
+	/// Publishes the latest FM radio display state to an HTTP endpoint without blocking the radio or its displays.
+	/// </summary>
+	/// <remarks>State updates are sent asynchronously as JSON POST requests. Intermediate updates may be coalesced
+	/// so that only the latest state is sent.</remarks>
 	public sealed class FmRadioStatePublisher : IFmRadioDisplayRenderer
 	{
 		private const int SendIntervalMilliseconds = 5000;
-		// ISRG Root X1, SHA-256 fingerprint: 96bcec06264976f37460779acf28c5a7cfe8a3c0aae11a8ffcee05c0bddf08c6.
+		/// <summary>
+		/// Base64-encoded ISRG Root X1 certificate for relay trust validation.
+		/// </summary>
+		/// <remarks>SHA-256 fingerprint: 96bcec06264976f37460779acf28c5a7cfe8a3c0aae11a8ffcee05c0bddf08c6.</remarks>
 		private const string RelayRootCertificate =
 			"MIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAwTzELMAkGA1UE" +
 			"BhMCVVMxKTAnBgNVBAoTIEludGVybmV0IFNlY3VyaXR5IFJlc2VhcmNoIEdyb3VwMRUwEwYDVQQD" +
@@ -45,13 +53,28 @@ namespace THERadioReceiver
 		private FmRadioDisplayState latestState = null!;
 		private int stateVersion;
 
+		/// <summary>
+		/// Initializes an FM radio state publisher.
+		/// </summary>
+		/// <param name="endpoint">The endpoint to which FM radio state is published.</param>
+		/// <exception cref="ArgumentException">Thrown when <paramref name="endpoint"/> is null or empty.</exception>
 		public FmRadioStatePublisher( string endpoint )
 		{
-			if( string.IsNullOrEmpty( endpoint ) ) throw new ArgumentException( "An FM state endpoint is required.", nameof( endpoint ) );
+			if( string.IsNullOrEmpty( endpoint ) ) 
+				throw new ArgumentException( "An FM state endpoint is required.", nameof( endpoint ) );
+
 			this.endpoint = endpoint;
-			new Thread( SendWorker ) { Priority = ThreadPriority.Lowest }.Start();
+
+			new Thread( SendWorker )
+			{
+				Priority = ThreadPriority.Lowest
+			}.Start();
 		}
 
+		/// <summary>
+		/// Publishes the latest FM radio display state and signals that an update is available.
+		/// </summary>
+		/// <param name="state">The display state to publish.</param>
 		public void Update( FmRadioDisplayState state )
 		{
 			lock( sync )
@@ -59,13 +82,19 @@ namespace THERadioReceiver
 				latestState = state;
 				stateVersion++;
 			}
+
 			stateAvailable.Set();
 		}
+
 
 		public void ShowSeek( ushort frequency ) { }
 		public void ShowSeekResult( string message ) { }
 		public void Reset() { }
 
+		/// <summary>
+		/// Continuously sends the latest FM radio display state to the configured endpoint as JSON.
+		/// </summary>
+		/// <remarks>Delivery failures are written to the debug output, and sending continues.</remarks>
 		private void SendWorker()
 		{
 			stateAvailable.WaitOne();
@@ -76,6 +105,7 @@ namespace THERadioReceiver
 			{
 				FmRadioDisplayState state;
 				int version;
+
 				lock( sync )
 				{
 					state = latestState;
@@ -87,6 +117,7 @@ namespace THERadioReceiver
 					Thread.Sleep( SendIntervalMilliseconds );
 					continue;
 				}
+
 				lastVersion = version;
 
 				try
@@ -102,6 +133,7 @@ namespace THERadioReceiver
 					request.KeepAlive = false;
 					request.Timeout = 5000;
 					request.ReadWriteTimeout = 5000;
+				
 					if( request.RequestUri.Scheme == "https" )
 					{
 						request.HttpsAuthentCerts = [ new X509Certificate( Convert.FromBase64String( RelayRootCertificate ) ) ];

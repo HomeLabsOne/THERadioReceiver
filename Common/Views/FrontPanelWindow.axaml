@@ -2,16 +2,13 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:prism="http://prismlibrary.com/"
         xmlns:views="clr-namespace:THERadioReceiver.Common.Views"
-        xmlns:vm="using:THERadioReceiver.ViewModels"
-        x:Class="THERadioReceiver.Common.Views.HousingWindow"
-        d:DesignHeight="350"
-        d:DesignWidth="500"
-        Title="THERadioReceiver"
-        Width="500"
-        Height="350"
-        Icon="/Assets/implicate-x-logo.ico"
+        x:Class="THERadioReceiver.Common.Views.FrontPanelWindow"
+        d:DesignHeight="360"
+        d:DesignWidth="1200"
+        Title="THERadioReceiver - Front Panel"
+        Width="1200"
+        Height="360"
         mc:Ignorable="d">
-  <views:HousingView />
+  <views:FrontPanelView />
 </Window>

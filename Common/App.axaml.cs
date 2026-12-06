@@ -4,11 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using Avalonia.Data.Core.Plugins;
 using THERadioReceiver.Common.Views;
-using THERadioReceiver.Common.Services;
-using THERadioReceiver.Common.ViewModels;
-using Avalonia.Media;
 
 namespace THERadioReceiver.Common;
 
@@ -22,8 +18,6 @@ namespace THERadioReceiver.Common;
 /// the entry point for application startup and service configuration in Avalonia-based projects.</remarks>
 public partial class App : Application
 {
-	private static bool _fontsRegistered;
-
 	/// <summary>
 	/// Gets the service provider that supplies access to application services.
 	/// </summary>
@@ -65,7 +59,6 @@ public partial class App : Application
 	/// need to be called directly in most scenarios.</remarks>
 	public override void Initialize()
 	{
-	Console.WriteLine( "Initializing application..." );
 		AvaloniaXamlLoader.Load( this );
 	}
 
@@ -78,21 +71,19 @@ public partial class App : Application
 	/// data validator from the binding plugins.</remarks>
 	public override void OnFrameworkInitializationCompleted()
 	{
-		//BindingPlugins.DataValidators.RemoveAt( 0 );
-
 		ConfigureServices();
 
 		if( ApplicationLifetime is ISingleViewApplicationLifetime single )
 		{
 			Console.WriteLine( "Setting main view for single view application lifetime." );
-			single.MainView = new HousingView();
+			single.MainView = new FrontPanelView();
 			return;
 		}
 
 		if( ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop )
 		{
 			Console.WriteLine( "Setting main window for classic desktop application lifetime." );
-			var window = new HousingWindow();
+			var window = new FrontPanelWindow();
 			desktop.MainWindow = window;
 
 			window.Opened += ( _, _ ) => MainWindowReady?.Invoke( window );
@@ -110,11 +101,7 @@ public partial class App : Application
 	/// callback.</remarks>
 	private void ConfigureServices()
 	{
-	Console.WriteLine( "Configuring services..." );
 		var services = new ServiceCollection();
-
-		services.AddSingleton<SyncService>();
-		services.AddTransient<HousingViewModel>();
 
 		ConfigureHostServices?.Invoke( services );
 

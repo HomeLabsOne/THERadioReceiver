@@ -6,10 +6,6 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(Configuration)'=='Debug'">
-    <DefineConstants>$(DefineConstants);ALULAB_LOGOVERLAY</DefineConstants>
-  </PropertyGroup>
-
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
   </ItemGroup>
@@ -42,17 +38,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Update="Controls\LED7SegmentsModule.axaml.cs">
-      <DependentUpon>LED7SegmentsModule.axaml</DependentUpon>
+    <Compile Update="Views\FrontPanelView.axaml.cs">
+      <DependentUpon>FrontPanelView.axaml</DependentUpon>
     </Compile>
-    <Compile Update="Views\HousingWindow.axaml.cs">
-      <DependentUpon>HousingWindow.axaml</DependentUpon>
-    </Compile>
-    <Compile Update="Views\HousingView.axaml.cs">
-      <DependentUpon>HousingView.axaml</DependentUpon>
-    </Compile>
-    <Compile Update="Views\HousingWindow.axaml.cs">
-      <DependentUpon>HousingWindow.axaml</DependentUpon>
+    <Compile Update="Views\FrontPanelWindow.axaml.cs">
+      <DependentUpon>FrontPanelWindow.axaml</DependentUpon>
     </Compile>
   </ItemGroup>
 

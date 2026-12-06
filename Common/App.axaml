@@ -4,13 +4,5 @@
 			 RequestedThemeVariant="Default">
 	<Application.Styles>
 		<FluentTheme />
-
-		<Style Selector="UniformGrid">
-			<Setter Property="TextBlock.HorizontalAlignment" Value="Center"/>
-			<Setter Property="TextBlock.VerticalAlignment" Value="Center"/>
-		</Style>
 	</Application.Styles>
-	<Application.Resources>
-		<FontFamily x:Key="DejaVuSansFont">avares://THERadioReceiver.Common/Assets/DejaVuSans.ttf</FontFamily>
-	</Application.Resources>
 </Application>

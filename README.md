@@ -54,6 +54,14 @@ The device is a true hybrid system:
 
 Retro electronics meet modern .NET runtime.
 
+### Avalonia front panel
+
+The browser and desktop front panel is inspired by the DENON TU-1500AE. It polls `https://radiorelay.homelabs.one/api/fm/state` every five seconds while visible. The 16×2 VFD alternates frequency/signal and station information and scrolls long RDS text; the LEDs show the reported tuned, stereo and RDS flags. The signal meter uses ROM A codes `0x88` through `0x8D`, matching the hardware's ascending bars. The buttons and tuning/preset encoder are not connected to the receiver yet.
+
+A snapshot older than 30 seconds is marked stale and its LEDs are turned off. Before the updated relay exposing `X-Fm-State-Received-At` through CORS is deployed, browser clients show `RELAY: AGE UNKNOWN` and cannot determine whether the snapshot is stale. No data and connection errors are shown on the display. The relay retains its last FM snapshot when publishing pauses; it does not report web radio, seek or network-menu screens.
+
+The browser build links native Skia and HarfBuzz code into WebAssembly. Install the WebAssembly workload for the selected SDK and the .NET 10 target (`wasm-tools` with the .NET 10 SDK, or `wasm-tools-net10` with the .NET 11 SDK). If startup fails, the page displays an error and the browser console contains details.
+
 ## 🎧 Audio Sources
 
 THERadioReceiver integrates three audio domains into a unified architecture:
