@@ -23,6 +23,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Common\THERadioReceiver.Common.csproj" />
+    <ProjectReference Include="..\..\..\Common\THERadioReceiver.Common.csproj" />
   </ItemGroup>
 </Project>
